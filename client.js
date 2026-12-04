@@ -18,6 +18,7 @@ window.__ModuleLoader__.load({
     const STYLE_ID = 'dsh-off-duty/css'
     const CFG_KEY = 'dsh-off-duty.config.v1'
     const LOG_KEY = 'dsh-off-duty.checkins.v1'
+    const MAKEUP_KEY = 'dsh-off-duty.makeup.v1'
 
     const DEFAULT_MESSAGES = [
       'Are you ready? Go go go! 下班？',
@@ -49,10 +50,12 @@ window.__ModuleLoader__.load({
       level: '提醒方式', levelBanner: '横幅', levelOverlay: '全屏',
       animSlide: '从左到右', animFade: '淡入淡出', animType: '打字机',
       save: '保存设置', saved: '已保存', reset: '恢复默认',
-      checkin: '打卡下班', later: '再干一会', dismiss: '关闭',
+      cancel: '取消', checkin: '打卡下班', later: '再干一会', dismiss: '关闭',
       checkedToday: '今天已打卡 ✓', snoozed: '已延后 {n} 分钟',
       streak: '连续打卡', days: '天', thisMonth: '本月打卡', total: '累计',
       calendar: '打卡日历', noCheckins: '还没有打卡记录，到点试试吧～',
+      makeup: '补打', makeupHint: '点日历上过去未打卡的日期可补打', makeupConfirm: '确定补打 {d} 的卡？',
+      makeupOk: '已补打 {d} 📌', makeupBadge: '补', makeupFuture: '不能补打未来的日期',
       preview: '预览效果', previewHint: '点这里立即看一次提醒动画',
       goOff: '下班时间到！', test: '测试提醒',
       mon: '一', tue: '二', wed: '三', thu: '四', fri: '五', sat: '六', sun: '日',
@@ -69,10 +72,12 @@ window.__ModuleLoader__.load({
       level: 'Reminder style', levelBanner: 'Banner', levelOverlay: 'Fullscreen',
       animSlide: 'Slide in', animFade: 'Fade', animType: 'Typewriter',
       save: 'Save', saved: 'Saved', reset: 'Reset',
-      checkin: 'Clock out', later: 'Later', dismiss: 'Close',
+      cancel: 'Cancel', checkin: 'Clock out', later: 'Later', dismiss: 'Close',
       checkedToday: 'Checked in today ✓', snoozed: 'Snoozed {n} min',
       streak: 'Streak', days: 'days', thisMonth: 'This month', total: 'Total',
       calendar: 'Check-in calendar', noCheckins: 'No check-ins yet, try when the bell rings～',
+      makeup: 'Make-up', makeupHint: 'Click a past unchecked day to make up a check-in', makeupConfirm: 'Make up a check-in for {d}?',
+      makeupOk: 'Made up {d} 📌', makeupBadge: 'M', makeupFuture: 'Cannot make up a future date',
       preview: 'Preview', previewHint: 'Click to see the reminder animation now',
       goOff: 'Time to go home!', test: 'Test reminder',
       mon: 'M', tue: 'T', wed: 'W', thu: 'T', fri: 'F', sat: 'S', sun: 'S',
@@ -96,6 +101,21 @@ window.__ModuleLoader__.load({
     function isWorkday(d) {
       const day = (d || new Date()).getDay()
       return day >= 1 && day <= 5
+    }
+
+    // Check-in records are objects { date, time, type } where type is 'on-time' or 'makeup'.
+    // Migrate legacy plain-string arrays to the object form.
+    function normRecords(raw, type) {
+      return (raw || []).map((r) => {
+        if (typeof r === 'string') return { date: r, time: '', type }
+        return { date: String(r.date || ''), time: String(r.time || ''), type: r.type || type }
+      }).filter((r) => r.date)
+    }
+    function readRecords(key, type) { return normRecords(readJSON(key, []), type) }
+    function recordDates(records) { return records.map((r) => r.date) }
+    function timeNow() {
+      const d = new Date()
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
     }
 
     // ---- module-level styles ----------------------------------------------
@@ -131,6 +151,14 @@ window.__ModuleLoader__.load({
 .dshOff-cell{aspect-ratio:1;border-radius:6px;background:var(--dsw-alias-bg-layer-2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dshOff-cellOn{background:linear-gradient(135deg,#ff9a3c,#ff5e62);color:#fff;font-weight:600}
 .dshOff-cellToday{outline:2px solid #ff6b35;outline-offset:1px}
+.dshOff-cell{position:relative;cursor:default}
+.dshOff-cellCan{cursor:pointer;border:1px dashed var(--dsw-alias-border-l2)}
+.dshOff-cellCan:hover{border-color:#ff6b35;opacity:.8}
+.dshOff-cellMakeup{border:1px dashed #ff6b35;background:rgba(255,107,53,.12);color:#ff6b35}
+.dshOff-makeupBadge{position:absolute;right:1px;bottom:0;font-size:8px;line-height:1;opacity:.9}
+.dshOff-confirmMask{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)}
+.dshOff-confirm{min-width:280px;max-width:90vw;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l2);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.dshOff-confirmMsg{font-size:13px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
 .dshOff-note{font-size:11px;color:var(--dsw-alias-label-secondary);line-height:1.5}
 /* reminder banner: slides in from the right */
 .dshOff-banner{position:fixed;top:64px;right:24px;z-index:9999;max-width:420px;background:linear-gradient(135deg,#ff9a3c,#ff5e62);color:#fff;border-radius:14px;padding:16px 20px;box-shadow:0 12px 36px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
@@ -217,27 +245,20 @@ window.__ModuleLoader__.load({
         if (typeof saved.sound === 'boolean') saved.sound = saved.sound ? 'chime' : 'off'
         return { ...DEFAULT_CFG, ...saved }
       })
-      const [checkins, setCheckins] = useState(() => readJSON(LOG_KEY, []))
+      const [checkins, setCheckins] = useState(() => readRecords(LOG_KEY, 'on-time'))
+      const [makeups, setMakeups] = useState(() => readRecords(MAKEUP_KEY, 'makeup'))
+      const checkinDates = useMemo(() => recordDates(checkins), [checkins])
+      const makeupDates = useMemo(() => recordDates(makeups), [makeups])
       const [now, setNow] = useState(new Date())
       const [toast, setToast] = useState('')
-      const firedRef = useRef('')
+      const [pendingMakeup, setPendingMakeup] = useState('')
 
-      // ticking clock + due check (every second)
+      // ticking clock only; the due-check / reminder now lives in the global
+      // watcher (apply-level effect) so it fires even when this panel is closed.
       useEffect(() => {
-        const id = setInterval(() => {
-          const d = new Date()
-          setNow(d)
-          if (!cfg.enabled) return
-          if (cfg.weekdaysOnly && !isWorkday(d)) return
-          const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
-          const key = todayKey(d)
-          if (hhmm >= cfg.time && firedRef.current !== key && !checkins.includes(key)) {
-            firedRef.current = key
-            startReminder(false)
-          }
-        }, 1000)
+        const id = setInterval(() => setNow(new Date()), 1000)
         return () => clearInterval(id)
-      }, [cfg, checkins])
+      }, [])
 
       const dismissReminder = useCallback(() => {
         if (liveReminder) { try { liveReminder.cleanup() } catch (_) {} }
@@ -246,11 +267,37 @@ window.__ModuleLoader__.load({
       // Persist check-ins to localStorage so they survive panel close / app restart.
       const addCheckin = useCallback((key) => {
         setCheckins((prev) => {
-          const next = prev.includes(key) ? prev : [...prev, key].sort()
+          if (prev.some((r) => r.date === key)) return prev
+          const next = [...prev, { date: key, time: timeNow(), type: 'on-time' }].sort((a, b) => a.date.localeCompare(b.date))
           writeJSON(LOG_KEY, next)
           return next
         })
       }, [])
+
+      // Manual make-up for a past day: stored separately from on-time check-ins
+      // so the calendar can render it with a distinct style.
+      // Step 1: open an in-app confirmation (window.confirm is unreliable in WebView).
+      const makeUpDay = useCallback((key) => {
+        if (!key) return
+        const today = todayKey()
+        if (key >= today) { setToast(t('makeupFuture')); return }
+        if (checkinDates.includes(key) || makeupDates.includes(key)) return
+        setPendingMakeup(key)
+      }, [checkinDates, makeupDates])
+
+      // Step 2: actually write the make-up record, with its timestamp.
+      const confirmMakeup = useCallback(() => {
+        const key = pendingMakeup
+        if (!key) return
+        setPendingMakeup('')
+        setMakeups((prev) => {
+          if (prev.some((r) => r.date === key)) return prev
+          const next = [...prev, { date: key, time: timeNow(), type: 'makeup' }].sort((a, b) => a.date.localeCompare(b.date))
+          writeJSON(MAKEUP_KEY, next)
+          return next
+        })
+        setToast(fmt(t('makeupOk'), { d: key }))
+      }, [pendingMakeup])
 
       const startReminder = useCallback((fromTest) => {
         const msgs = (cfg.messages && cfg.messages.length) ? cfg.messages : DEFAULT_MESSAGES
@@ -264,7 +311,7 @@ window.__ModuleLoader__.load({
           },
           onLater: () => {
             setToast(fmt(t('snoozed'), { n: 15 }))
-            setTimeout(() => { firedRef.current = '' }, 15 * 60 * 1000)
+            writeJSON(FIRED_KEY + '.snooze', Date.now() + 15 * 60 * 1000)
           },
         })
       }, [cfg])
@@ -280,21 +327,22 @@ window.__ModuleLoader__.load({
         dismissReminder()
         setToast(fmt(t('snoozed'), { n: 15 }))
         // snooze 15 min: allow re-fire later this session
-        setTimeout(() => { firedRef.current = '' }, 15 * 60 * 1000)
+        writeJSON(FIRED_KEY + '.snooze', Date.now() + 15 * 60 * 1000)
       }, [dismissReminder])
 
       // stats
       const stats = useMemo(() => {
         const nowD = new Date()
         const monthPrefix = String(nowD.getFullYear()) + '-' + String(nowD.getMonth() + 1).padStart(2, '0')
-        const monthCount = checkins.filter((k) => k.startsWith(monthPrefix)).length
+        const all = Array.from(new Set([...checkinDates, ...makeupDates]))
+        const monthCount = all.filter((k) => k.startsWith(monthPrefix)).length
         // streak: consecutive days counting back from today or yesterday
         let streak = 0
         const cur = new Date()
-        if (!checkins.includes(todayKey(cur))) cur.setDate(cur.getDate() - 1)
-        while (checkins.includes(todayKey(cur))) { streak++; cur.setDate(cur.getDate() - 1) }
-        return { monthCount, streak, total: checkins.length }
-      }, [checkins])
+        if (!all.includes(todayKey(cur))) cur.setDate(cur.getDate() - 1)
+        while (all.includes(todayKey(cur))) { streak++; cur.setDate(cur.getDate() - 1) }
+        return { monthCount, streak, total: all.length }
+      }, [checkinDates, makeupDates])
 
       // countdown
       const countdown = useMemo(() => {
@@ -422,21 +470,45 @@ window.__ModuleLoader__.load({
               [t('mon'), t('tue'), t('wed'), t('thu'), t('fri'), t('sat'), t('sun')].map((d, i) => h('div', { key: i, className: 'dshOff-calHead' }, d))
             ),
             h('div', { className: 'dshOff-cal' },
-              calCells.map((c, i) => c
-                ? h('div', {
-                    key: i,
-                    className: 'dshOff-cell' + (checkins.includes(c.key) ? ' dshOff-cellOn' : '') + (c.key === todayKey() ? ' dshOff-cellToday' : ''),
-                    title: c.key,
-                  }, c.day)
-                : h('div', { key: i })
-              )
+              calCells.map((c, i) => {
+                if (!c) return h('div', { key: i })
+                const onTime = checkinDates.includes(c.key)
+                const madeUp = makeupDates.includes(c.key)
+                const canMakeup = !onTime && !madeUp && c.key < todayKey()
+                return h('div', {
+                  key: i,
+                  className: 'dshOff-cell' + (onTime ? ' dshOff-cellOn' : '') + (madeUp ? ' dshOff-cellMakeup' : '') + (c.key === todayKey() ? ' dshOff-cellToday' : '') + (canMakeup ? ' dshOff-cellCan' : ''),
+                  title: c.key + (onTime ? ' ✓ ' + (checkins.find((r) => r.date === c.key) || {}).time : madeUp ? ' 📌 ' + t('makeup') + ' ' + (makeups.find((r) => r.date === c.key) || {}).time : canMakeup ? ' ' + t('makeupHint') : ''),
+                  onClick: canMakeup ? () => makeUpDay(c.key) : undefined,
+                },
+                  h('span', null, c.day),
+                  madeUp ? h('span', { className: 'dshOff-makeupBadge' }, t('makeupBadge')) : null
+                )
+              })
             ),
-            checkins.length === 0 ? h('div', { className: 'dshOff-note' }, t('noCheckins')) : null,
+            h('div', { className: 'dshOff-note' }, t('makeupHint')),
+            checkinDates.length === 0 && makeupDates.length === 0 ? h('div', { className: 'dshOff-note' }, t('noCheckins')) : null,
             h('div', { className: 'dshOff-note' }, t('previewHint')),
             h('button', { type: 'button', className: 'dshOff-btn', onClick: () => startReminder(true) }, t('preview'))
           )
         ),
 
+        // in-app confirmation for make-up check-in
+        pendingMakeup
+          ? h('div', {
+              className: 'dshOff-confirmMask',
+              onClick: () => setPendingMakeup(''),
+            },
+              h('div', { className: 'dshOff-confirm', onClick: (e) => e.stopPropagation() },
+                h('div', { className: 'dshOff-cardTitle' }, t('makeup')),
+                h('div', { className: 'dshOff-confirmMsg' }, fmt(t('makeupConfirm'), { d: pendingMakeup })),
+                h('div', { className: 'dshOff-bannerBtns' },
+                  h('button', { type: 'button', className: 'dshOff-btn', onClick: () => setPendingMakeup('') }, t('cancel')),
+                  h('button', { type: 'button', className: 'dshOff-btn dshOff-btnPrimary', onClick: confirmMakeup }, t('makeup'))
+                )
+              )
+            )
+          : null
       )
     }
 
@@ -539,6 +611,46 @@ window.__ModuleLoader__.load({
       return cleanup
     }
 
+    // ---- global watcher -----------------------------------------------------
+    // Runs at plugin level (ctx.effect in apply), so the reminder fires even when
+    // the panel was never opened. Fired state is persisted in localStorage so
+    // reopening / restarting does not re-trigger the same day.
+    const FIRED_KEY = 'dsh-off-duty.fired.v1'
+    function startGlobalWatcher() {
+      const id = setInterval(() => {
+        try {
+          const cfg = { ...DEFAULT_CFG, ...readJSON(CFG_KEY, {}) }
+          if (!cfg.enabled) return
+          const d = new Date()
+          if (cfg.weekdaysOnly && !isWorkday(d)) return
+          const day = todayKey(d)
+          const hhmm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+          if (hhmm < cfg.time) return
+          const checkins = readRecords(LOG_KEY, 'on-time')
+          if (checkins.some((r) => r.date === day)) return   // already checked in
+          const fired = readJSON(FIRED_KEY, '')
+          if (fired === day) return                           // already reminded today
+          const snoozedUntil = readJSON(FIRED_KEY + '.snooze', 0)
+          if (snoozedUntil && Date.now() < snoozedUntil) return // snooze active
+          writeJSON(FIRED_KEY, day)
+          if (cfg.sound && cfg.sound !== 'off') playChime(cfg.sound)
+          showReminderDOM(cfg, t, {
+            onCheckin: () => {
+              const prev = readRecords(LOG_KEY, 'on-time')
+              const dayKey = todayKey()
+              if (!prev.some((r) => r.date === dayKey)) {
+                writeJSON(LOG_KEY, [...prev, { date: dayKey, time: timeNow(), type: 'on-time' }].sort((a, b) => a.date.localeCompare(b.date)))
+              }
+            },
+            onLater: () => {
+              writeJSON(FIRED_KEY + '.snooze', Date.now() + 15 * 60 * 1000)
+            },
+          })
+        } catch (_) {}
+      }, 1000)
+      return () => clearInterval(id)
+    }
+
     // ---- sidebar icon ------------------------------------------------------
     function SidebarIcon(props) {
       const size = typeof props.size === 'number' ? props.size : 20
@@ -556,6 +668,9 @@ window.__ModuleLoader__.load({
     // ---- apply -------------------------------------------------------------
     function apply(ctx) {
       ctx.effect(() => installStyles(), NS + ': styles')
+      // Global reminder timer: active whenever the plugin is enabled, independent
+      // of whether the panel is open.
+      ctx.effect(() => startGlobalWatcher(), NS + ': global watcher')
       if (ctx.locale !== undefined) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), NS + ': dictionaries')
         t = ctx.locale.bind(NS)

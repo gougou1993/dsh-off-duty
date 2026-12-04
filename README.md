@@ -7,7 +7,7 @@ A fun scheduled off-work reminder plugin. Open the left "Off-duty bell" entry, s
 | Field | Value |
 | --- | --- |
 | Package | `@oakzhong/dsh-off-duty` |
-| Version | `1.0.1` |
+| Version | `1.0.4` |
 | Entry | `index.js` (Host, no-op) · `client.js` (Client) |
 | Type | DSH bundle plugin, ES module (`"type": "module"`, `"private": false`, MIT) |
 | Sidebar entry | Off-duty bell (left sidebar) |
@@ -15,7 +15,7 @@ A fun scheduled off-work reminder plugin. Open the left "Off-duty bell" entry, s
 ## Features
 
 ### 1. Timing & triggers
-- Set an off-work time (HH:mm); a reminder fires automatically.
+- Set an off-work time (HH:mm); **the plugin watches globally whenever enabled** and the reminder pops up automatically — no need to open the panel. Once per day; no repeat after check-in.
 - Optional "weekdays only" (Mon–Fri, silent on weekends).
 - One-click enable/disable.
 - Fires once per day; after check-in it will not fire again that day.
@@ -34,6 +34,7 @@ A fun scheduled off-work reminder plugin. Open the left "Off-duty bell" entry, s
 
 ### 4. Check-in & stats
 - "Clock out" records the day's check-in with a confetti burst.
+- **Make-up**: forgot a day? Click any past unchecked date in the calendar to make up a check-in (with confirmation). Every check-in (on-time or make-up) records its **time**, shown on calendar hover. Make-ups are stored and rendered **separately** from on-time check-ins — a make-up cell has an orange dashed border and an "M" badge, while a normal check-in is a solid gradient. Make-ups count toward the streak, monthly and total stats.
 - Check-in calendar (current month; checked days highlighted, today outlined).
 - Stats: streak days, this-month count, total count.
 

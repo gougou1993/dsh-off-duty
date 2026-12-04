@@ -1,6 +1,6 @@
 {
   "name": "@oakzhong/dsh-off-duty",
-  "version": "1.0.1",
+  "version": "1.0.4",
   "private": false,
   "publishConfig": {
     "access": "public"
