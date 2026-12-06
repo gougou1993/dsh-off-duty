@@ -7,7 +7,7 @@
 | 字段 | 值 |
 | --- | --- |
 | 包名 | `@oakzhong/dsh-off-duty` |
-| 版本 | `1.0.5` |
+| 版本 | `1.0.6` |
 | 入口 | `index.js`（Host，空实现）· `client.js`（Client） |
 | 类型 | DSH bundle 插件，ES 模块（`"type": "module"`、`"private": false`、MIT） |
 | 侧边栏入口 | 下班铃（左侧） |
@@ -69,4 +69,4 @@ dsh-off-duty/
 5. 每天点「打卡下班」积累连续记录。
 
 ## 发布（GitHub Actions）
-推送版本 tag（如 `v1.0.5`）时自动读取 `package.json` 版本，若 npm 上不存在则发布到 npm（`npm publish --access public`）并用该 tag 创建 GitHub Release（自动生成 Release Notes，附带 `npm pack` 生成的 .tgz 离线安装包）。已发布版本跳过，避免重复。需在仓库 Secrets 配置 `NPM_TOKEN`；`GITHUB_TOKEN` 由 Actions 自动提供。
+推送版本 tag（如 `v1.0.6`）时自动读取 `package.json` 版本，若 npm 上不存在则发布到 npm（`npm publish --access public`）并用该 tag 创建 GitHub Release（自动生成 Release Notes，附带 `npm pack` 生成的 .tgz 离线安装包）。已发布版本跳过，避免重复。需在仓库 Secrets 配置 `NPM_TOKEN`；`GITHUB_TOKEN` 由 Actions 自动提供。
