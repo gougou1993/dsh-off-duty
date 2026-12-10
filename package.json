@@ -1,6 +1,6 @@
 {
   "name": "@oakzhong/dsh-off-duty",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": false,
   "publishConfig": {
     "access": "public"
@@ -30,7 +30,8 @@
     "icon.svg",
     "icon.png",
     "README.md",
-    "README.zh.md"
+    "README.zh.md",
+    "README.en.md"
   ],
   "dsh": {
     "manifestVersion": 1,

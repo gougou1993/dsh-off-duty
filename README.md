@@ -1,72 +1,72 @@
-# Off-duty bell
+# 下班铃（Off-duty bell）
 
-A fun scheduled off-work reminder plugin. Open the left "Off-duty bell" entry, set your time and messages, and a reminder pops up when the clock hits — with a slide-in animation, rotating messages, a chime and a check-in calendar. Pure Client plugin; settings and check-ins live in browser localStorage.
+一个有趣的定时下班提醒插件。打开左侧「下班铃」入口，配置好时间和文案，到点就会弹出提醒，附带从左到右的滑入动画、文案轮播、提示音与打卡日历。纯 Client 插件，配置与打卡记录保存在浏览器 localStorage。
 
-## Plugin Info
+## 插件信息
 
-| Field | Value |
+| 字段 | 值 |
 | --- | --- |
-| Package | `@oakzhong/dsh-off-duty` |
-| Version | `1.0.6` |
-| Entry | `index.js` (Host, no-op) · `client.js` (Client) |
-| Type | DSH bundle plugin, ES module (`"type": "module"`, `"private": false`, MIT) |
-| Sidebar entry | Off-duty bell (left sidebar) |
+| 包名 | `@oakzhong/dsh-off-duty` |
+| 版本 | `1.0.6` |
+| 入口 | `index.js`（Host，空实现）· `client.js`（Client） |
+| 类型 | DSH bundle 插件，ES 模块（`"type": "module"`、`"private": false`、MIT） |
+| 侧边栏入口 | 下班铃（左侧） |
 
-## Features
+## 功能
 
-### 1. Timing & triggers
-- Set an off-work time (HH:mm); **the plugin watches globally whenever enabled** and the reminder pops up automatically — no need to open the panel. Once per day; no repeat after check-in.
-- Optional "weekdays only" (Mon–Fri, silent on weekends).
-- One-click enable/disable.
-- Fires once per day; after check-in it will not fire again that day.
-- "Later" snoozes the reminder by 15 minutes.
+### 1. 时间与触发
+- 设置下班时间（HH:mm），**只要插件启用就会全局监控**，到点自动弹窗提醒——无需打开面板。当天已提醒/已打卡则不再重复。
+- 可勾选「仅工作日提醒」（周一至周五，周末静默）。
+- 可一键启用/禁用提醒。
+- 同一天只触发一次；打卡后当天不再提醒。
+- 「再干一会」按钮延后 15 分钟再提醒。
 
-### 2. Custom messages & rotation
-- Edit reminder messages in a multi-line box (one per line).
-- Messages rotate in order when the bell rings, with a configurable interval (1–60 seconds).
-- Five defaults included, e.g. "Are you ready? Go go go! 下班？" / "Are you ok?" / "今天也辛苦了，给你加个大鸡腿 🍗".
+### 2. 自定义文案与轮播
+- 多行文本框任意编辑提醒文案（每行一条）。
+- 到点后按顺序轮播，间隔秒数可调（1–60 秒）。
+- 内置 5 条默认文案（含 "Are you ready? Go go go! 下班？" / "Are you ok?" / "今天也辛苦了，给你加个大鸡腿 🍗" 等）。
 
-### 3. Animation & reminder style
-- Animation: slide in from the right / fade / typewriter.
-- Reminder style: top-right banner / fullscreen overlay.
-- Sound: 6 Web Audio-synthesized chimes to choose from (chord / bell / ding / marimba / beep / off), no external audio file; click Try to preview.
-- Confetti particles on check-in.
+### 3. 动画与提醒方式
+- 动画效果：从左到右滑入（slide）/ 淡入淡出（fade）/ 打字机（typewriter）。
+- 提醒方式：右上角横幅（banner）/ 全屏遮罩（overlay）。
+- 提示音：6 种 Web Audio 合成音效可选（和弦 / 钟声 / 叮咚 / 马林巴 / 电子音 / 关闭），无需外部音频文件，可点「试听」预览。
+- 打卡时撒花粒子动画。
 
-### 4. Check-in & stats
-- "Clock out" records the day's check-in with a confetti burst.
-- **Make-up**: forgot a day? Click any past unchecked date in the calendar to make up a check-in (with confirmation). Every check-in (on-time or make-up) records its **time**, shown on calendar hover. Make-ups are stored and rendered **separately** from on-time check-ins — a make-up cell has an orange dashed border and an "M" badge, while a normal check-in is a solid gradient. Make-ups count toward the streak, monthly and total stats.
-- Check-in calendar (current month; checked days highlighted, today outlined).
-- Stats: streak days, this-month count, total count.
+### 4. 打卡与数据
+- 「打卡下班」记录当天打卡，撒花庆祝。
+- **补打**：忘记打卡时，在打卡日历上点过去未打卡的日期即可补打（需确认）。每条打卡（含补打）都记录**具体时间**，日历悬停可查看；补打记录与正常打卡**分开存储、样式不同**——补打格为橙色虚线边框并带「补」角标，正常打卡为实心渐变。补打同样计入连续天数、本月与累计统计。
+- 打卡日历（当月视图，已打卡日期高亮，今天描边）。
+- 统计：连续打卡天数、本月打卡数、累计打卡数。
 
-### 5. Preview & test
-- "Test reminder" / "Preview" buttons show the animation instantly without waiting for the configured time.
-- Settings persist with "Save".
+### 5. 预览与测试
+- 面板提供「测试提醒」/「预览效果」按钮，立即查看动画，无需等到点。
+- 设置修改后点「保存设置」持久化。
 
 ## Host API
 
-None (Host half is a no-op); all logic is in the Client.
+无（Host 半片为空实现），全部逻辑在 Client 端。
 
-## Directory Structure
+## 目录结构
 
 ```
 dsh-off-duty/
-├── index.js              # Host half: no-op
-├── client.js             # Client half: panel, timer, animation, sound, check-ins
+├── index.js              # Host 半片：空实现
+├── client.js             # Client 半片：面板、定时器、动画、音效、打卡
 ├── cordis.patch.yml      # DSH bundle patch
-├── icon.svg / icon.png   # Plugin icons
-├── locale/               # zh.json / en.json metadata
+├── icon.svg / icon.png   # 插件图标
+├── locale/               # zh.json / en.json 元数据
 ├── package.json
-├── README.md             # This document (English)
-└── README.zh.md          # Chinese documentation
+├── README.md             # 本文档（英文）
+└── README.zh.md          # 中文文档
 ```
 
-## Installation & Usage
+## 安装与使用
 
-1. Install this bundle into the target DSH profile and reload the Harness Web UI.
-2. Open "Off-duty bell" in the left sidebar.
-3. Set the time, edit messages, pick animation and reminder style, then click "Save".
-4. The reminder fires at the set time; use "Test reminder" to preview instantly.
-5. Click "Clock out" each day to build your streak.
+1. 将本 bundle 安装到目标 DSH profile 并刷新 Harness Web UI。
+2. 左侧打开「下班铃」。
+3. 设置下班时间、编辑文案、选动画与提醒方式，点「保存设置」。
+4. 到点会自动弹出提醒；也可点「测试提醒」立即预览。
+5. 每天点「打卡下班」积累连续记录。
 
-## Publishing (GitHub Actions)
-Pushing a version tag (e.g. `v1.0.6`) reads the version from `package.json`; if not yet on npm it publishes with `npm publish --access public` and creates a GitHub Release from that tag (auto-generated notes, with a `.tgz` tarball from `npm pack`). Already-published versions are skipped. Requires a repo Secret `NPM_TOKEN`; `GITHUB_TOKEN` is provided automatically.
+## 发布（GitHub Actions）
+推送版本 tag（如 `v1.0.6`）时自动读取 `package.json` 版本，若 npm 上不存在则发布到 npm（`npm publish --access public`）并用该 tag 创建 GitHub Release（自动生成 Release Notes，附带 `npm pack` 生成的 .tgz 离线安装包）。已发布版本跳过，避免重复。需在仓库 Secrets 配置 `NPM_TOKEN`；`GITHUB_TOKEN` 由 Actions 自动提供。
