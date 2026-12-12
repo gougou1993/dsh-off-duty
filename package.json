@@ -1,6 +1,6 @@
 {
   "name": "@oakzhong/dsh-off-duty",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "private": false,
   "publishConfig": {
     "access": "public"
@@ -20,7 +20,8 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",
@@ -30,7 +31,10 @@
     "icon.svg",
     "icon.png",
     "README.md",
-    "README.en.md"
+    "README.en.md",
+    "package.json",
+    "screenshots.json",
+    "assets/*.png"
   ],
   "dsh": {
     "manifestVersion": 1,
