@@ -2,6 +2,37 @@
 
 A cheerful plugin that reminds you when it's time to clock off — and keeps a check-in calendar so you can watch your streak grow. Work hard, leave on time.
 
+## Installation
+
+### Option 1: Search & install in dsh-market (recommended)
+
+If you already have the **dsh-market** plugin installed and configured, this is the easiest way:
+
+1. Open DSH's **Plugins** page and go to **dsh-market** (the **Discover** tab).
+2. Type the plugin name **Off-duty Bell** (or `dsh-off-duty`) in the search box.
+3. Find the matching card, click **Install**, and confirm the source shown in the dialog.
+4. Once installed, open its entry from the left sidebar.
+
+> If the Discover tab has no plugin index yet, add one first: **Plugins** page → **Experimental plugins** → turn on **Custom plugin index** → **Discover** tab (next to **Installed**) → **Add index source**, then enter:
+> ```
+> https://gougou1993.github.io/gougou1993-dsh-plugin-index-repo/index.json
+> ```
+> An index source belongs to the current profile. Only use URLs you trust; the confirmation dialog shows the version's source (npm package and registry).
+
+### Option 2: Command line (CLI / source environment)
+
+If you run DSH from the command line, install it as a bundle into a profile (pnpm does the work under the hood):
+
+```sh
+dsh plugin --profile desktop add @oakzhong/dsh-off-duty
+```
+
+- Replace `desktop` with your profile name.
+- For a specific version: `dsh plugin --profile desktop add @oakzhong/dsh-off-duty@1.0.11`.
+- Then start with `dsh --profile desktop`; uninstall with `dsh plugin --profile desktop remove @oakzhong/dsh-off-duty`.
+
+> Requires Node.js 24.22.3+ and DSH 0.2.x. The package declares `dsh.bundle`, so installation adds it to the profile's bundle list automatically.
+
 ## What you can do
 
 - **Timed reminder**: set your off-work time (e.g. 18:00); as long as the plugin is enabled, a reminder pops up on time — no need to keep the panel open.

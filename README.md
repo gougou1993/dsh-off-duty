@@ -2,6 +2,37 @@
 
 一个准时提醒你下班、并记录打卡的小插件。到点弹出提醒，还有打卡日历陪你攒连续天数——认真工作，也要准时收工。
 
+## 安装
+
+### 方式一：通过 dsh-market 搜索安装（推荐）
+
+如果你已经安装并配置好 **dsh-market** 插件，这是最简单的方式：
+
+1. 打开 DSH 的**插件**页面，进入 **dsh-market**（「发现」标签页）。
+2. 在搜索框输入插件名称 **下班铃**（或 `dsh-off-duty`）。
+3. 找到对应卡片，点**安装**，在确认框里核对来源后确认即可。
+4. 安装后打开左侧栏对应入口就能用了。
+
+> 如果「发现」里还没有插件索引，先添加索引源：打开**插件**页面 → **实验性插件** → 开启**自定义插件索引** → 「已安装」旁的**发现**标签 → **添加索引源**，填入：
+> ```
+> https://gougou1993.github.io/gougou1993-dsh-plugin-index-repo/index.json
+> ```
+> 索引源属于当前 profile；请从可信来源获取，安装前确认框会显示版本来源（npm 包与注册表）。
+
+### 方式二：命令行安装（CLI / 源码环境）
+
+如果你用命令行运行 DSH，可以把它作为组合包安装到某个 profile（内部由 pnpm 完成安装）：
+
+```sh
+dsh plugin --profile desktop add @oakzhong/dsh-off-duty
+```
+
+- 把 `desktop` 换成你的 profile 名。
+- 想装指定版本：`dsh plugin --profile desktop add @oakzhong/dsh-off-duty@1.0.11`。
+- 安装后用 `dsh --profile desktop` 启动即可；`dsh plugin --profile desktop remove @oakzhong/dsh-off-duty` 可卸载。
+
+> 需要 Node.js 24.22.3+ 与 DSH 0.2.x。该包会声明 `dsh.bundle`，安装时自动加入 profile 的组合列表。
+
 ## 它能帮你做什么
 
 - **定时提醒**：设好下班时间（如 18:00），只要插件启用就会到点自动弹窗——不用一直开着面板。
