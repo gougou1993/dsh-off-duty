@@ -1,72 +1,42 @@
-# Off-duty bell
+# Off-duty Bell (dsh-off-duty)
 
-A fun scheduled off-work reminder plugin. Open the left "Off-duty bell" entry, set your time and messages, and a reminder pops up when the clock hits — with a slide-in animation, rotating messages, a chime and a check-in calendar. Pure Client plugin; settings and check-ins live in browser localStorage.
+A cheerful plugin that reminds you when it's time to clock off — and keeps a check-in calendar so you can watch your streak grow. Work hard, leave on time.
 
-## Plugin Info
+## What you can do
 
-| Field | Value |
-| --- | --- |
-| Package | `@oakzhong/dsh-off-duty` |
-| Version | `1.0.6` |
-| Entry | `index.js` (Host, no-op) · `client.js` (Client) |
-| Type | DSH bundle plugin, ES module (`"type": "module"`, `"private": false`, MIT) |
-| Sidebar entry | Off-duty bell (left sidebar) |
+- **Timed reminder**: set your off-work time (e.g. 18:00); as long as the plugin is enabled, a reminder pops up on time — no need to keep the panel open.
+- **Weekdays only**: optionally remind Monday–Friday, stay quiet on weekends.
+- **Custom messages**: write your own reminder lines (one per line); they rotate in order at a configurable interval.
+- **Effects & sounds**: three animations (slide / fade / typewriter), two display modes (banner / full-screen overlay), and 6 sound presets (with preview).
+- **Check-in calendar**: click **Clock off** to log the day with a confetti burst; forgot one? Backfill it on the calendar with a "make-up" marker.
+- **Streak stats**: current streak, this month's check-ins and total count at a glance.
+- **Preview anytime**: use **Test reminder** to see the effect without waiting for the clock.
 
-## Features
+## Getting started
 
-### 1. Timing & triggers
-- Set an off-work time (HH:mm); **the plugin watches globally whenever enabled** and the reminder pops up automatically — no need to open the panel. Once per day; no repeat after check-in.
-- Optional "weekdays only" (Mon–Fri, silent on weekends).
-- One-click enable/disable.
-- Fires once per day; after check-in it will not fire again that day.
-- "Later" snoozes the reminder by 15 minutes.
+1. Open **Off-duty Bell** from the DSH left sidebar.
+2. Set your off-work time (HH:mm), optionally enable **Weekdays only**.
+3. Edit the reminder messages, pick an animation and a sound, then click **Save settings**.
+4. The reminder pops up on time; click **Clock off** to log your day.
 
-### 2. Custom messages & rotation
-- Edit reminder messages in a multi-line box (one per line).
-- Messages rotate in order when the bell rings, with a configurable interval (1–60 seconds).
-- Five defaults included, e.g. "Are you ready? Go go go! 下班？" / "Are you ok?" / "今天也辛苦了，给你加个大鸡腿 🍗".
+> Settings and check-ins are stored locally — refreshing or restarting DSH won't lose them.
 
-### 3. Animation & reminder style
-- Animation: slide in from the right / fade / typewriter.
-- Reminder style: top-right banner / fullscreen overlay.
-- Sound: 6 Web Audio-synthesized chimes to choose from (chord / bell / ding / marimba / beep / off), no external audio file; click Try to preview.
-- Confetti particles on check-in.
+## Reminder settings
 
-### 4. Check-in & stats
-- "Clock out" records the day's check-in with a confetti burst.
-- **Make-up**: forgot a day? Click any past unchecked date in the calendar to make up a check-in (with confirmation). Every check-in (on-time or make-up) records its **time**, shown on calendar hover. Make-ups are stored and rendered **separately** from on-time check-ins — a make-up cell has an orange dashed border and an "M" badge, while a normal check-in is a solid gradient. Make-ups count toward the streak, monthly and total stats.
-- Check-in calendar (current month; checked days highlighted, today outlined).
-- Stats: streak days, this-month count, total count.
+- **Messages**: a multi-line text box, one message per line; they rotate in order at an interval of 1–60 seconds. A few defaults are included ("Are you ready? Go go go! Off work?" etc.) and can be edited freely.
+- **Animation**: slide in from left / fade in-out / typewriter.
+- **Display**: top-right banner / full-screen overlay.
+- **Sounds**: chord / bell / chime / marimba / electronic / off — 6 presets, no external audio files; click **Preview** to try one.
+- **Just 5 more minutes**: dismiss the reminder to be reminded again in 15 minutes.
 
-### 5. Preview & test
-- "Test reminder" / "Preview" buttons show the animation instantly without waiting for the configured time.
-- Settings persist with "Save".
+## Check-ins & backfill
 
-## Host API
+- Click **Clock off** to log the day with a confetti animation.
+- **Backfill**: if you forgot a day, click a past unchecked date on the calendar to backfill it (with confirmation). Backfilled days show a "make-up" badge and an orange dashed border, distinct from normal check-ins; hover to see the exact time. They count toward streak, monthly and total stats just like normal ones.
+- The calendar shows the current month, with checked days highlighted and today outlined.
 
-None (Host half is a no-op); all logic is in the Client.
+## Tips
 
-## Directory Structure
-
-```
-dsh-off-duty/
-├── index.js              # Host half: no-op
-├── client.js             # Client half: panel, timer, animation, sound, check-ins
-├── cordis.patch.yml      # DSH bundle patch
-├── icon.svg / icon.png   # Plugin icons
-├── locale/               # zh.json / en.json metadata
-├── package.json
-├── README.md             # This document (English)
-└── README.zh.md          # Chinese documentation
-```
-
-## Installation & Usage
-
-1. Install this bundle into the target DSH profile and reload the Harness Web UI.
-2. Open "Off-duty bell" in the left sidebar.
-3. Set the time, edit messages, pick animation and reminder style, then click "Save".
-4. The reminder fires at the set time; use "Test reminder" to preview instantly.
-5. Click "Clock out" each day to build your streak.
-
-## Publishing (GitHub Actions)
-Pushing a version tag (e.g. `v1.0.6`) reads the version from `package.json`; if not yet on npm it publishes with `npm publish --access public` and creates a GitHub Release from that tag (auto-generated notes, with a `.tgz` tarball from `npm pack`). Already-published versions are skipped. Requires a repo Secret `NPM_TOKEN`; `GITHUB_TOKEN` is provided automatically.
+- **Test reminder** / **Preview** show the animation immediately — no waiting.
+- Reminders fire once a day; after you check in, no more reminders that day.
+- Want to pause? Toggle reminders off with one click.
